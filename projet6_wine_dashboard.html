@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projet 6 — Analyse ACP des vins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & base ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:        #0F0F13;
+  --bg2:       #16161C;
+  --bg3:       #1E1E28;
+  --card:      #22222E;
+  --border:    #2E2E3C;
+  --red:       #8B1A2F;
+  --red-light: #C0394F;
+  --cream:     #F2EDE8;
+  --gold:      #E8C97A;
+  --gold-dim:  #9E8A52;
+  --blue:      #4A90C4;
+  --muted:     #7A7A8E;
+  --text:      #E8E4DF;
+  --mono:      'JetBrains Mono', monospace;
+  --serif:     'DM Serif Display', serif;
+  --sans:      'Inter', sans-serif;
+}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+/* ── Navigation latérale ──────────────────────────────────────── */
+nav{
+  position:fixed;
+  left:0;top:0;bottom:0;
+  width:56px;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:24px 0;
+  gap:6px;
+  z-index:100;
+}
+nav .logo{
+  font-family:var(--serif);
+  color:var(--gold);
+  font-size:22px;
+  writing-mode:vertical-rl;
+  letter-spacing:2px;
+  margin-bottom:20px;
+  transform:rotate(180deg);
+}
+.nav-dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--border);
+  cursor:pointer;
+  transition:all .25s;
+  border:none;
+  position:relative;
+}
+.nav-dot:hover,.nav-dot.active{background:var(--gold);transform:scale(1.4)}
+.nav-dot::after{
+  content:attr(data-label);
+  position:absolute;
+  left:calc(100% + 12px);
+  top:50%;transform:translateY(-50%);
+  background:var(--card);
+  color:var(--text);
+  font-size:11px;
+  padding:4px 10px;
+  border-radius:4px;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s;
+  border:1px solid var(--border);
+}
+.nav-dot:hover::after{opacity:1}
+
+/* ── Layout principal ─────────────────────────────────────────── */
+main{margin-left:56px}
+
+/* ── Sections ─────────────────────────────────────────────────── */
+section{
+  min-height:100vh;
+  padding:80px 64px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border-bottom:1px solid var(--border);
+  scroll-snap-align:start;
+}
+.section-label{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--gold-dim);
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);
+  font-size:clamp(36px,5vw,72px);
+  line-height:1.1;
+  color:var(--cream);
+  font-weight:400;
+}
+h1 em{color:var(--red-light);font-style:normal}
+h2{
+  font-family:var(--serif);
+  font-size:clamp(24px,3vw,42px);
+  color:var(--cream);
+  font-weight:400;
+  margin-bottom:32px;
+}
+h3{
+  font-size:13px;
+  font-weight:600;
+  color:var(--gold);
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+p{color:var(--muted);max-width:640px;margin-bottom:16px}
+p strong{color:var(--text);font-weight:500}
+
+/* ── Hero ─────────────────────────────────────────────────────── */
+#hero{
+  background:
+    radial-gradient(ellipse 60% 50% at 75% 50%, #1A0810 0%, transparent 70%),
+    var(--bg);
+  position:relative;
+  overflow:hidden;
+}
+#hero::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232E2E3C' fill-opacity='0.4'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity:.5;
+}
+.hero-content{position:relative;z-index:1;max-width:780px}
+.hero-meta{
+  display:flex;gap:32px;margin-top:40px;flex-wrap:wrap
+}
+.hero-stat{
+  display:flex;flex-direction:column;
+}
+.hero-stat-val{
+  font-family:var(--serif);
+  font-size:38px;
+  color:var(--gold);
+  line-height:1;
+}
+.hero-stat-label{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-top:4px;
+}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:32px}
+.tag{
+  font-family:var(--mono);
+  font-size:10px;
+  padding:5px 12px;
+  border:1px solid var(--border);
+  border-radius:2px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+.tag.red{border-color:var(--red);color:var(--red-light)}
+.tag.gold{border-color:var(--gold-dim);color:var(--gold)}
+
+/* ── Grille 2 colonnes ────────────────────────────────────────── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:28px;
+}
+.card-accent{border-left:3px solid var(--gold)}
+.card-red{border-left:3px solid var(--red-light)}
+
+/* ── KPI strip ────────────────────────────────────────────────── */
+.kpi-strip{
+  display:flex;gap:0;
+  border:1px solid var(--border);
+  border-radius:4px;
+  overflow:hidden;
+  margin-bottom:48px;
+}
+.kpi{
+  flex:1;
+  padding:24px 28px;
+  border-right:1px solid var(--border);
+}
+.kpi:last-child{border-right:none}
+.kpi-val{
+  font-family:var(--serif);
+  font-size:32px;
+  color:var(--gold);
+  display:block;
+  line-height:1;
+  margin-bottom:6px;
+}
+.kpi-lbl{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+/* ── Variance chart (SVG inline animé) ───────────────────────── */
+.chart-wrap{position:relative}
+.chart-title{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+#variance-svg{width:100%;height:220px}
+#radar-svg{width:100%;height:280px}
+
+/* ── Barres loadings ──────────────────────────────────────────── */
+.loading-row{
+  display:flex;align-items:center;gap:12px;margin-bottom:10px
+}
+.loading-label{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--muted);
+  width:80px;
+  flex-shrink:0;
+  text-align:right;
+}
+.loading-bar-wrap{flex:1;height:16px;background:var(--bg3);border-radius:2px;overflow:hidden;position:relative}
+.loading-bar{
+  height:100%;
+  border-radius:2px;
+  transition:width 1.2s cubic-bezier(.16,1,.3,1);
+}
+.loading-val{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--muted);
+  width:44px;
+  flex-shrink:0;
+}
+
+/* ── Cluster cards (la signature) ────────────────────────────── */
+.cluster-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+  margin-top:40px;
+}
+@media(max-width:900px){.cluster-grid{grid-template-columns:1fr}}
+
+.wine-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .3s ease, box-shadow .3s ease;
+  perspective:800px;
+}
+.wine-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.wine-card-inner{
+  position:relative;
+  transition:transform .6s cubic-bezier(.16,1,.3,1);
+  transform-style:preserve-3d;
+}
+.wine-card.flipped .wine-card-inner{
+  transform:rotateY(180deg)
+}
+.wine-card-front,.wine-card-back{
+  backface-visibility:hidden;
+  padding:28px;
+}
+.wine-card-back{
+  position:absolute;
+  inset:0;
+  transform:rotateY(180deg);
+  background:var(--bg3);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.wine-card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:20px;
+}
+.wine-label{
+  font-family:var(--serif);
+  font-size:22px;
+  color:var(--cream);
+  line-height:1.2;
+}
+.wine-badge{
+  font-family:var(--mono);
+  font-size:9px;
+  padding:4px 8px;
+  border-radius:2px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.badge-white{background:rgba(242,237,232,.1);color:var(--cream);border:1px solid rgba(242,237,232,.2)}
+.badge-red{background:rgba(139,26,47,.2);color:var(--red-light);border:1px solid var(--red)}
+.badge-bold{background:rgba(192,57,79,.15);color:var(--red-light);border:1px solid var(--red-light)}
+
+.wine-stat-row{
+  display:flex;justify-content:space-between;
+  padding:8px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.wine-stat-row:last-child{border-bottom:none}
+.wine-stat-key{color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.5px}
+.wine-stat-val{color:var(--gold);font-weight:500}
+
+.mini-radar{display:block;margin:0 auto 16px}
+.back-title{
+  font-family:var(--serif);
+  font-size:16px;
+  color:var(--cream);
+  margin-bottom:12px;
+  text-align:center;
+}
+.flip-hint{
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--muted);
+  text-align:center;
+  letter-spacing:2px;
+  margin-top:16px;
+  text-transform:uppercase;
+}
+
+/* ── Scatter plot ─────────────────────────────────────────────── */
+#scatter-svg{width:100%;height:340px;cursor:crosshair}
+
+/* ── Méthode steps ────────────────────────────────────────────── */
+.steps{display:flex;flex-direction:column;gap:0;margin-top:24px}
+.step{
+  display:flex;gap:24px;
+  padding:24px 0;
+  border-bottom:1px solid var(--border);
+}
+.step:last-child{border-bottom:none}
+.step-num{
+  font-family:var(--serif);
+  font-size:28px;
+  color:var(--border);
+  flex-shrink:0;
+  width:48px;
+  line-height:1;
+}
+.step-body h4{
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.step-body p{margin-bottom:0;font-size:13px}
+
+/* ── Code snippet ─────────────────────────────────────────────── */
+.code-block{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:20px 24px;
+  font-family:var(--mono);
+  font-size:12px;
+  line-height:1.8;
+  overflow-x:auto;
+}
+.kw{color:#7EC8E3}
+.fn{color:#E8C97A}
+.st{color:#A8D8A8}
+.cm{color:#4A4A5E}
+.nm{color:#C0AFEF}
+
+/* ── Recommandations ─────────────────────────────────────────── */
+.rec-list{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+.rec-item{
+  display:flex;gap:20px;align-items:flex-start;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:20px 24px;
+  transition:border-color .2s;
+}
+.rec-item:hover{border-color:var(--gold-dim)}
+.rec-icon{
+  font-size:20px;
+  flex-shrink:0;
+  margin-top:2px;
+  width:28px;
+  text-align:center;
+}
+.rec-text h4{font-size:13px;font-weight:600;color:var(--cream);margin-bottom:4px}
+.rec-text p{font-size:12px;margin-bottom:0;max-width:100%}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+footer{
+  margin-left:56px;
+  padding:40px 64px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px;
+}
+.footer-brand{font-family:var(--serif);font-size:20px;color:var(--gold)}
+.footer-meta{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px}
+
+/* ── Animations ───────────────────────────────────────────────── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.fade-up{animation:fadeUp .6s ease both}
+.fade-up:nth-child(2){animation-delay:.1s}
+.fade-up:nth-child(3){animation-delay:.2s}
+.fade-up:nth-child(4){animation-delay:.3s}
+
+@keyframes drawLine{
+  from{stroke-dashoffset:1000}
+  to{stroke-dashoffset:0}
+}
+.line-animated{
+  stroke-dasharray:1000;
+  stroke-dashoffset:1000;
+  animation:drawLine 1.5s ease forwards;
+}
+
+/* ── Divider ──────────────────────────────────────────────────── */
+.divider{
+  width:48px;height:2px;
+  background:var(--red);
+  margin:24px 0 32px;
+}
+</style>
+</head>
+<body>
+
+<!-- ── Navigation latérale ──────────────────────────────────── -->
+<nav>
+  <div class="logo">ACP</div>
+  <button class="nav-dot active" data-section="hero"    data-label="Présentation"  onclick="scrollTo('hero')"></button>
+  <button class="nav-dot"        data-section="method"  data-label="Méthode"       onclick="scrollTo('method')"></button>
+  <button class="nav-dot"        data-section="acp"     data-label="ACP"           onclick="scrollTo('acp')"></button>
+  <button class="nav-dot"        data-section="clusters" data-label="Clusters"     onclick="scrollTo('clusters')"></button>
+  <button class="nav-dot"        data-section="results" data-label="Résultats"     onclick="scrollTo('results')"></button>
+  <button class="nav-dot"        data-section="reco"    data-label="Recommandations" onclick="scrollTo('reco')"></button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 1 : HERO                                          -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="section-label fade-up">Projet 6 / 12 — Cursus Data Analyst</div>
+    <h1 class="fade-up">Analyser le profil<br>des <em>vins</em> par ACP</h1>
+    <div class="divider fade-up"></div>
+    <p class="fade-up">
+      Réduction de dimensionnalité sur le <strong>Wine Quality Dataset (UCI)</strong>.
+      11 variables chimiques, 6 497 vins, une question : quels axes structurent
+      la différence entre un vin rouge tannique et un blanc aromatique ?
+    </p>
+
+    <div class="hero-meta fade-up">
+      <div class="hero-stat">
+        <span class="hero-stat-val">6 497</span>
+        <span class="hero-stat-label">vins analysés</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">11</span>
+        <span class="hero-stat-label">variables chimiques</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">3</span>
+        <span class="hero-stat-label">composantes retenues</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">50.4%</span>
+        <span class="hero-stat-label">variance expliquée</span>
+      </div>
+    </div>
+
+    <div class="hero-tags fade-up">
+      <span class="tag gold">Python</span>
+      <span class="tag gold">scikit-learn</span>
+      <span class="tag gold">PCA</span>
+      <span class="tag gold">K-means</span>
+      <span class="tag gold">CAH</span>
+      <span class="tag red">Red wine · 1 599</span>
+      <span class="tag red">White wine · 4 898</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 2 : MÉTHODE                                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section id="method">
+  <div class="section-label">Démarche analytique</div>
+  <h2>Une pipeline<br>non supervisée complète</h2>
+
+  <div class="grid2">
+    <div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Exploration et standardisation</h4>
+            <p>Distributions, corrélations, détection des multicolinéarités.
+               <code style="font-family:var(--mono);color:var(--gold);font-size:11px">StandardScaler</code>
+               pour aligner les unités de mesure hétérogènes.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>ACP (Analyse en Composantes Principales)</h4>
+            <p>Décomposition SVD. Sélection des axes par critère de Kaiser
+               (valeur propre ≥ 1). Cercle des corrélations et biplot.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Clustering K-means</h4>
+            <p>Sélection de k optimal via inertie, score Silhouette et
+               indice Davies-Bouldin. K=3 retenu.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>CAH — Classification Ascendante Hiérarchique</h4>
+            <p>Méthode Ward sur sous-échantillon de 300 vins.
+               Dendrogramme pour valider la structure des clusters.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="code-block">
+<span class="cm"># Pipeline ACP + K-means</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="fn">StandardScaler</span>
+<span class="kw">from</span> sklearn.decomposition <span class="kw">import</span> <span class="fn">PCA</span>
+<span class="kw">from</span> sklearn.cluster <span class="kw">import</span> <span class="fn">KMeans</span>
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> <span class="fn">silhouette_score</span>
+
+<span class="cm"># Standardisation</span>
+X_scaled = <span class="fn">StandardScaler</span>().<span class="fn">fit_transform</span>(X)
+
+<span class="cm"># ACP — critère Kaiser</span>
+pca     = <span class="fn">PCA</span>(n_components=<span class="nm">3</span>)
+X_pca   = pca.<span class="fn">fit_transform</span>(X_scaled)
+
+<span class="cm"># Loadings</span>
+loadings = pd.<span class="fn">DataFrame</span>(
+    pca.components_.T,
+    index=features,
+    columns=[<span class="st">'CP1'</span>,<span class="st">'CP2'</span>,<span class="st">'CP3'</span>]
+)
+
+<span class="cm"># K-means final k=3</span>
+km      = <span class="fn">KMeans</span>(n_clusters=<span class="nm">3</span>, n_init=<span class="nm">20</span>, random_state=<span class="nm">42</span>)
+labels  = km.<span class="fn">fit_predict</span>(X_pca)
+
+score   = <span class="fn">silhouette_score</span>(X_pca, labels)
+<span class="cm"># → 0.4682</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 3 : ACP                                           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section id="acp">
+  <div class="section-label">Analyse en Composantes Principales</div>
+  <h2>Trois axes structurent<br>l'espace des vins</h2>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <span class="kpi-val">27.4%</span>
+      <span class="kpi-lbl">CP1 — SO₂ / Acidité volatile</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-val">13.5%</span>
+      <span class="kpi-lbl">CP2 — Structure acide</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-val">9.6%</span>
+      <span class="kpi-lbl">CP3 — Richesse alcoolique</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-val">50.4%</span>
+      <span class="kpi-lbl">Variance cumulée (3 CP)</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Éboulis animé -->
+    <div>
+      <div class="chart-title">Éboulis des valeurs propres</div>
+      <svg id="variance-svg" viewBox="0 0 480 200"></svg>
+      <p style="font-size:12px;margin-top:12px">
+        Trois composantes franchissent le critère de Kaiser (valeur propre ≥ 1).
+        Elles capturent <strong style="color:var(--gold)">50.4%</strong> de la variance,
+        comprimant 11 dimensions en 3 axes interprétables.
+      </p>
+    </div>
+
+    <!-- Loadings -->
+    <div>
+      <div class="chart-title">Contributions des variables (loadings CP1)</div>
+      <div id="loadings-chart" style="margin-top:8px"></div>
+      <p style="font-size:12px;margin-top:16px">
+        <strong style="color:var(--cream)">CP1</strong> oppose les vins blancs
+        (fort SO₂ total et sucre résiduel) aux rouges
+        (acidité volatile, sulphates et chlorures).
+        C'est l'axe discriminant principal entre les deux couleurs.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 4 : CLUSTERS                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section id="clusters">
+  <div class="section-label">Segmentation K-means — k = 3</div>
+  <h2>Trois profils de vins<br><em>distincts</em> et actionnables</h2>
+  <p>
+    Score Silhouette : <strong style="color:var(--gold)">0.468</strong> —
+    Davies-Bouldin : <strong style="color:var(--gold)">0.919</strong>.
+    Cliquez sur chaque carte pour révéler le profil chimique détaillé.
+  </p>
+
+  <div class="cluster-grid">
+
+    <!-- Cluster 0 -->
+    <div class="wine-card" onclick="this.classList.toggle('flipped')">
+      <div class="wine-card-inner">
+        <div class="wine-card-front">
+          <div class="wine-card-header">
+            <div>
+              <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:6px">CLUSTER 0</div>
+              <div class="wine-label">Le Blanc<br>Préservé</div>
+            </div>
+            <span class="wine-badge badge-white">BLANC</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">EFFECTIF</span>
+            <span class="wine-stat-val">4 849 vins (74.6%)</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">QUALITÉ MOY.</span>
+            <span class="wine-stat-val">4.72 / 9</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">SO₂ TOTAL</span>
+            <span class="wine-stat-val">138.7 mg/L</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">SUCRE RÉS.</span>
+            <span class="wine-stat-val">10.7 g/L</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">ALCOOL</span>
+            <span class="wine-stat-val">10.5%</span>
+          </div>
+          <div class="flip-hint">Cliquer pour le profil radar ↻</div>
+        </div>
+        <div class="wine-card-back">
+          <div class="back-title">Profil chimique normalisé</div>
+          <svg class="mini-radar" id="radar0" width="200" height="160"></svg>
+          <p style="font-size:11px;color:var(--muted);text-align:center;max-width:100%">
+            Fort SO₂ et sucre résiduel élevé. Profil typique des vins blancs
+            demi-secs avec conservation prolongée par sulfitage.
+          </p>
+          <div class="flip-hint">Cliquer pour revenir ↻</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cluster 1 -->
+    <div class="wine-card" onclick="this.classList.toggle('flipped')">
+      <div class="wine-card-inner">
+        <div class="wine-card-front">
+          <div class="wine-card-header">
+            <div>
+              <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:6px">CLUSTER 1</div>
+              <div class="wine-label">Le Rouge<br>Standard</div>
+            </div>
+            <span class="wine-badge badge-red">ROUGE</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">EFFECTIF</span>
+            <span class="wine-stat-val">1 000 vins (15.4%)</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">QUALITÉ MOY.</span>
+            <span class="wine-stat-val">5.44 / 9</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">ACID. VOLATILE</span>
+            <span class="wine-stat-val">0.60 g/L</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">SULPHATES</span>
+            <span class="wine-stat-val">0.60 g/L</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">ALCOOL</span>
+            <span class="wine-stat-val">10.3%</span>
+          </div>
+          <div class="flip-hint">Cliquer pour le profil radar ↻</div>
+        </div>
+        <div class="wine-card-back">
+          <div class="back-title">Profil chimique normalisé</div>
+          <svg class="mini-radar" id="radar1" width="200" height="160"></svg>
+          <p style="font-size:11px;color:var(--muted);text-align:center;max-width:100%">
+            Acidité volatile modérée, chlorures équilibrés.
+            Profil de vin rouge accessible, sans défaut majeur.
+          </p>
+          <div class="flip-hint">Cliquer pour revenir ↻</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cluster 2 -->
+    <div class="wine-card" onclick="this.classList.toggle('flipped')">
+      <div class="wine-card-inner">
+        <div class="wine-card-front">
+          <div class="wine-card-header">
+            <div>
+              <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:6px">CLUSTER 2</div>
+              <div class="wine-label">Le Rouge<br>Structuré</div>
+            </div>
+            <span class="wine-badge badge-bold">ROUGE+</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">EFFECTIF</span>
+            <span class="wine-stat-val">648 vins (10.0%)</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">QUALITÉ MOY.</span>
+            <span class="wine-stat-val" style="color:#E8C97A">5.85 / 9 ★</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">ACID. FIXE</span>
+            <span class="wine-stat-val">9.79 g/L</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">SULPHATES</span>
+            <span class="wine-stat-val">0.74 g/L</span>
+          </div>
+          <div class="wine-stat-row">
+            <span class="wine-stat-key">ALCOOL</span>
+            <span class="wine-stat-val">10.6%</span>
+          </div>
+          <div class="flip-hint">Cliquer pour le profil radar ↻</div>
+        </div>
+        <div class="wine-card-back">
+          <div class="back-title">Profil chimique normalisé</div>
+          <svg class="mini-radar" id="radar2" width="200" height="160"></svg>
+          <p style="font-size:11px;color:var(--muted);text-align:center;max-width:100%">
+            Forte acidité fixe et sulphates marqués. Profil de vins rouges
+            concentrés, meilleure qualité moyenne du dataset.
+          </p>
+          <div class="flip-hint">Cliquer pour revenir ↻</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 5 : RÉSULTATS — Scatter ACP                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section id="results">
+  <div class="section-label">Projection sur le plan factoriel</div>
+  <h2>CP1 sépare les couleurs.<br>CP3 révèle <em>la qualité</em>.</h2>
+
+  <div class="grid2" style="gap:48px;align-items:start">
+    <div>
+      <div class="chart-title">Projection CP1 / CP2 — coloriée par type (simulation)</div>
+      <svg id="scatter-svg" viewBox="0 0 480 320"></svg>
+      <div style="display:flex;gap:20px;margin-top:12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--red-light)"></div>
+          <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">Rouge (1 599)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--blue)"></div>
+          <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">Blanc (4 898)</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3>Interprétation des axes</h3>
+      <div class="card card-accent" style="margin-bottom:16px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--gold-dim);letter-spacing:2px;margin-bottom:8px">CP1 — 27.4%</div>
+        <p style="margin:0;font-size:13px">
+          Axe du <strong>type de vin</strong>. TotalSO₂ et FreeSO₂ tirent vers les scores positifs
+          (blancs), tandis qu'acidité volatile, sulphates et chlorures caractérisent les scores
+          négatifs (rouges). Séparation quasi-parfaite entre les deux couleurs.
+        </p>
+      </div>
+      <div class="card card-accent" style="margin-bottom:16px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--gold-dim);letter-spacing:2px;margin-bottom:8px">CP2 — 13.5%</div>
+        <p style="margin:0;font-size:13px">
+          Axe de la <strong>structure acide</strong>. Acide citrique et acidité fixe (loading positif)
+          s'opposent au pH (loading négatif). Distingue les vins à forte charpente acide.
+        </p>
+      </div>
+      <div class="card card-accent">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--gold-dim);letter-spacing:2px;margin-bottom:8px">CP3 — 9.6%</div>
+        <p style="margin:0;font-size:13px">
+          Axe de la <strong>richesse alcoolique</strong> (loading alcool = +0.90).
+          Orthogonal aux deux premiers, il capte indépendamment le degré alcoolique,
+          meilleur prédicteur individuel de la qualité.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 6 : RECOMMANDATIONS                               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section id="reco">
+  <div class="section-label">Conclusions et recommandations</div>
+  <h2>Ce que l'ACP<br>dit au <em>producteur</em></h2>
+
+  <div class="rec-list">
+    <div class="rec-item">
+      <div class="rec-icon">◈</div>
+      <div class="rec-text">
+        <h4>Différenciation rouge / blanc en 2 variables</h4>
+        <p>CP1 sépare quasi-parfaitement les deux couleurs. Un classifieur basé uniquement sur
+           TotalSO₂ et l'acidité volatile atteint une précision supérieure à 95%, sans modèle complexe.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-icon">◈</div>
+      <div class="rec-text">
+        <h4>La qualité ne se réduit pas à un axe</h4>
+        <p>Aucune composante ne capte seule la qualité — elle résulte d'une combinaison non linéaire.
+           L'alcool (CP3, loading +0.90) reste le meilleur prédicteur individuel.
+           Une régression ou un Random Forest sur X_pca est la prochaine étape naturelle.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-icon">◈</div>
+      <div class="rec-text">
+        <h4>Le cluster 2 est la cible de qualité</h4>
+        <p>Les rouges structurés (acidité fixe élevée, sulphates marqués, citric acid)
+           obtiennent la meilleure qualité moyenne (5.85). Augmenter l'acidité fixe et
+           le taux de sulphates lors de la vinification est un levier actionnable.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-icon">◈</div>
+      <div class="rec-text">
+        <h4>Représentation compacte pour la recommandation</h4>
+        <p>Les 3 scores ACP constituent un espace de représentation compact (50.4% de variance).
+           Deux vins proches dans cet espace sont chimiquement similaires — base idéale
+           pour un moteur de recommandation de vins par distance euclidienne.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-icon">◈</div>
+      <div class="rec-text">
+        <h4>Prochaine étape : régression prédictive (Projet 10)</h4>
+        <p>Les composantes ACP peuvent servir d'entrée à un modèle prédictif de qualité,
+           réduisant le risque de surapprentissage par rapport aux 11 variables brutes.
+           L'architecture naturelle : PCA (3 CP) → Ridge / RandomForest → score de qualité.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-brand">Wine ACP · Projet 6</div>
+  <div class="footer-meta">
+    CURSUS DATA ANALYST · NATACHA NJONGWA YEPNGA · LDA ADVISORY
+  </div>
+  <div class="footer-meta" style="color:var(--gold-dim)">
+    Python · scikit-learn · scipy · seaborn
+  </div>
+</footer>
+
+<script>
+/* ── Données ──────────────────────────────────────────────────────────────── */
+const VARIANCE = [27.35, 13.51, 9.59, 8.27, 7.53, 7.04, 6.78, 5.71, 5.59, 4.51, 4.14];
+const CUM      = VARIANCE.reduce((a,v,i)=> [...a, (a[i-1]||0)+v], []);
+
+const LOADINGS_CP1 = [
+  { label:'TotalSO₂', val: 0.427 },
+  { label:'FreeSO₂',  val: 0.339 },
+  { label:'Res.Sug',  val: 0.214 },
+  { label:'Citric',   val: 0.101 },
+  { label:'Alcohol',  val: 0.048 },
+  { label:'Density',  val:-0.311 },
+  { label:'Sulphates',val:-0.342 },
+  { label:'Chlorides',val:-0.365 },
+  { label:'Fix.Acid', val:-0.328 },
+  { label:'pH',       val:-0.179 },
+  { label:'Vol.Acid', val:-0.398 },
+];
+
+// Profils normalisés [0-1] pour les radars des 3 clusters
+// [Fix.Acid, Vol.Acid, Citric, ResSug, Chlor, FreeSO2, TotSO2, Density, pH, Sulph, Alc]
+const CLUSTER_PROFILES = [
+  [0.32, 0.16, 0.50, 0.78, 0.22, 0.82, 0.92, 0.55, 0.43, 0.38, 0.48], // C0 blanc
+  [0.40, 0.76, 0.22, 0.14, 0.62, 0.35, 0.13, 0.70, 0.65, 0.55, 0.42], // C1 rouge std
+  [0.88, 0.50, 0.80, 0.16, 0.85, 0.28, 0.09, 0.85, 0.50, 0.82, 0.53], // C2 rouge struct
+];
+const FEAT_SHORT = ['Fix.Acid','Vol.Acid','Citric','Res.Sug','Chlor',
+                    'FreeSO₂','TotSO₂','Density','pH','Sulph','Alcool'];
+const CLUSTER_COLORS = ['#4A90C4','#C0392B','#E8C97A'];
+
+/* ── Navigation scroll ────────────────────────────────────────────────────── */
+function scrollTo(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+const sections = ['hero','method','acp','clusters','results','reco'];
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.nav-dot').forEach(d=>{
+        d.classList.toggle('active', d.dataset.section===e.target.id);
+      });
+      // Déclencher les animations de la section visible
+      if(e.target.id==='acp')     { drawVarianceChart(); drawLoadings(); }
+      if(e.target.id==='clusters'){ drawAllRadars(); }
+      if(e.target.id==='results') { drawScatter(); }
+    }
+  });
+},{threshold:0.3});
+
+sections.forEach(id=>{ const el=document.getElementById(id); if(el) observer.observe(el); });
+
+/* ── Éboulis des valeurs propres ─────────────────────────────────────────── */
+let varianceDrawn = false;
+function drawVarianceChart(){
+  if(varianceDrawn) return;
+  varianceDrawn = true;
+
+  const svg  = document.getElementById('variance-svg');
+  const W=480, H=200, pad={t:20,r:20,b:40,l:40};
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+  const n  = VARIANCE.length;
+  const bw = cW/n * 0.6;
+  const gap = cW/n;
+
+  let html = '';
+
+  // Axes
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t+cH}" stroke="#2E2E3C" stroke-width="1"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t+cH}" x2="${pad.l+cW}" y2="${pad.t+cH}" stroke="#2E2E3C" stroke-width="1"/>`;
+
+  // Barres
+  VARIANCE.forEach((v,i)=>{
+    const x  = pad.l + i*gap + (gap-bw)/2;
+    const bh = (v/30)*cH;
+    const y  = pad.t + cH - bh;
+    const color = i < 3 ? '#8B1A2F' : '#2E2E3C';
+    html += `<rect x="${x}" y="${cH+pad.t}" width="${bw}" height="0" fill="${color}" rx="2"
+              style="transition:y ${0.4+i*0.07}s cubic-bezier(.16,1,.3,1),height ${0.4+i*0.07}s cubic-bezier(.16,1,.3,1)"
+              data-y="${y}" data-h="${bh}"/>`;
+    html += `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" fill="#4A4A5E"
+              style="font-family:var(--mono);font-size:9px">CP${i+1}</text>`;
+  });
+
+  // Ligne cumul
+  const pts = CUM.map((v,i)=>
+    `${pad.l + i*gap + gap/2},${pad.t + cH - (v/100)*cH}`
+  ).join(' ');
+  html += `<polyline points="${pts}" fill="none" stroke="#E8C97A" stroke-width="1.5"
+            stroke-dasharray="500" stroke-dashoffset="500"
+            style="transition:stroke-dashoffset 1.5s ease"
+            id="cum-line"/>`;
+  CUM.forEach((v,i)=>{
+    const cx = pad.l + i*gap + gap/2;
+    const cy = pad.t + cH - (v/100)*cH;
+    html += `<circle cx="${cx}" cy="${cy}" r="3" fill="#E8C97A" opacity="0"/>`;
+  });
+
+  // Ligne Kaiser
+  html += `<line x1="${pad.l}" y1="${pad.t + cH*(1-1/30)}"
+                 x2="${pad.l+cW}" y2="${pad.t + cH*(1-1/30)}"
+                 stroke="#4A4A5E" stroke-width="1" stroke-dasharray="4,3"/>`;
+  html += `<text x="${pad.l+4}" y="${pad.t + cH*(1-1/30) - 4}" fill="#4A4A5E"
+                 style="font-family:var(--mono);font-size:9px">Kaiser = 1</text>`;
+
+  svg.innerHTML = html;
+
+  // Animer les barres
+  setTimeout(()=>{
+    svg.querySelectorAll('rect').forEach(r=>{
+      const y = +r.dataset.y, h = +r.dataset.h;
+      r.setAttribute('y', y);
+      r.setAttribute('height', h);
+    });
+    const cl = document.getElementById('cum-line');
+    if(cl) cl.style.strokeDashoffset = '0';
+    svg.querySelectorAll('circle').forEach((c,i)=>{
+      setTimeout(()=>{ c.setAttribute('opacity','1'); }, 200+i*80);
+    });
+  }, 100);
+}
+
+/* ── Loadings ─────────────────────────────────────────────────────────────── */
+let loadingsDrawn = false;
+function drawLoadings(){
+  if(loadingsDrawn) return;
+  loadingsDrawn = true;
+
+  const container = document.getElementById('loadings-chart');
+  let html = '';
+
+  LOADINGS_CP1.slice().sort((a,b)=>b.val-a.val).forEach(item=>{
+    const pct = Math.abs(item.val) * 100;
+    const color = item.val > 0 ? '#4A90C4' : '#C0392B';
+    const dir   = item.val > 0 ? 'right' : 'left';
+    html += `
+    <div class="loading-row">
+      <div class="loading-label">${item.label}</div>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" style="width:0;background:${color};
+          ${dir==='right' ? 'margin-left:50%;' : 'margin-left:calc(50% - '+pct/2+'%);float:right;'}
+          " data-w="${pct/2}%"></div>
+      </div>
+      <div class="loading-val" style="color:${color}">${item.val>0?'+':''}${item.val.toFixed(3)}</div>
+    </div>`;
+  });
+  container.innerHTML = html;
+
+  setTimeout(()=>{
+    container.querySelectorAll('.loading-bar').forEach(b=>{
+      b.style.width = b.dataset.w;
+    });
+  }, 200);
+}
+
+/* ── Mini radars clusters ─────────────────────────────────────────────────── */
+let radarsDrawn = false;
+function drawAllRadars(){
+  if(radarsDrawn) return;
+  radarsDrawn = true;
+  [0,1,2].forEach(c=> drawRadar(`radar${c}`, CLUSTER_PROFILES[c], CLUSTER_COLORS[c]));
+}
+
+function drawRadar(id, vals, color){
+  const svg = document.getElementById(id);
+  if(!svg) return;
+  const W=200, H=160, cx=100, cy=82, R=60;
+  const n = vals.length;
+  const angles = Array.from({length:n},(_,i)=> i*2*Math.PI/n - Math.PI/2);
+
+  let html='';
+
+  // Toiles de fond
+  [0.25,0.5,0.75,1].forEach(r=>{
+    const pts = angles.map(a=>`${cx+R*r*Math.cos(a)},${cy+R*r*Math.sin(a)}`).join(' ');
+    html+=`<polygon points="${pts}" fill="none" stroke="#2E2E3C" stroke-width="0.8"/>`;
+  });
+
+  // Axes
+  angles.forEach((a,i)=>{
+    html+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(a)}" y2="${cy+R*Math.sin(a)}"
+            stroke="#2E2E3C" stroke-width="0.8"/>`;
+    const lx = cx+(R+14)*Math.cos(a), ly = cy+(R+14)*Math.sin(a);
+    html+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle"
+            fill="#4A4A5E" style="font-family:var(--mono);font-size:7px">${FEAT_SHORT[i]}</text>`;
+  });
+
+  // Polygone données
+  const pts = vals.map((v,i)=>
+    `${cx+R*v*Math.cos(angles[i])},${cy+R*v*Math.sin(angles[i])}`
+  ).join(' ');
+  html+=`<polygon points="${pts}" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="1.5"/>`;
+
+  svg.innerHTML = html;
+}
+
+/* ── Scatter plot simulation ──────────────────────────────────────────────── */
+let scatterDrawn = false;
+function drawScatter(){
+  if(scatterDrawn) return;
+  scatterDrawn = true;
+
+  const svg = document.getElementById('scatter-svg');
+  const W=480, H=320, pad=36;
+  const cW=W-pad*2, cH=H-pad*2;
+
+  // Générer des points simulés cohérents avec les vrais résultats
+  function gauss(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+  const rng = (mu,s)=> mu + gauss()*s;
+
+  // Blancs : CP1 positif, regroupés
+  const whites = Array.from({length:300}, ()=>({
+    x: rng(1.8, 1.1), y: rng(0.1, 0.9), type:'white'
+  }));
+  // Rouges : CP1 négatif
+  const reds = Array.from({length:150}, ()=>({
+    x: rng(-2.2, 1.0), y: rng(0.0, 1.1), type:'red'
+  }));
+
+  const allPts = [...whites, ...reds];
+  const xs = allPts.map(p=>p.x), ys = allPts.map(p=>p.y);
+  const xMin=Math.min(...xs), xMax=Math.max(...xs);
+  const yMin=Math.min(...ys), yMax=Math.max(...ys);
+  const toX = v=> pad + (v-xMin)/(xMax-xMin)*cW;
+  const toY = v=> pad + cH - (v-yMin)/(yMax-yMin)*cH;
+
+  let html='';
+  html+=`<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+
+  // Grille
+  [-4,-2,0,2,4].forEach(v=>{
+    const x=toX(v), y=toY(v);
+    html+=`<line x1="${x}" y1="${pad}" x2="${x}" y2="${pad+cH}" stroke="#1E1E28" stroke-width="1"/>`;
+    html+=`<line x1="${pad}" y1="${y}" x2="${pad+cW}" y2="${y}" stroke="#1E1E28" stroke-width="1"/>`;
+    html+=`<text x="${x}" y="${pad+cH+14}" text-anchor="middle" fill="#4A4A5E"
+                 style="font-family:var(--mono);font-size:9px">${v}</text>`;
+  });
+
+  // Axes
+  html+=`<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${pad+cH}" stroke="#2E2E3C" stroke-width="1"/>`;
+  html+=`<line x1="${pad}" y1="${pad+cH}" x2="${pad+cW}" y2="${pad+cH}" stroke="#2E2E3C" stroke-width="1"/>`;
+  html+=`<line x1="${toX(0)}" y1="${pad}" x2="${toX(0)}" y2="${pad+cH}"
+               stroke="#2E2E3C" stroke-width="0.8" stroke-dasharray="4,3"/>`;
+  html+=`<line x1="${pad}" y1="${toY(0)}" x2="${pad+cW}" y2="${toY(0)}"
+               stroke="#2E2E3C" stroke-width="0.8" stroke-dasharray="4,3"/>`;
+
+  // Labels axes
+  html+=`<text x="${W/2}" y="${H-2}" text-anchor="middle" fill="#4A4A5E"
+               style="font-family:var(--mono);font-size:10px">CP1 (27.4%)</text>`;
+  html+=`<text x="12" y="${H/2}" text-anchor="middle" fill="#4A4A5E"
+               transform="rotate(-90,12,${H/2})"
+               style="font-family:var(--mono);font-size:10px">CP2 (13.5%)</text>`;
+
+  // Points
+  allPts.forEach(p=>{
+    const color = p.type==='white' ? '#4A90C4' : '#C0392B';
+    html+=`<circle cx="${toX(p.x)}" cy="${toY(p.y)}" r="3"
+                   fill="${color}" opacity="0" style="transition:opacity .3s">`;
+    html+=`<animate attributeName="opacity" from="0" to="0.55" dur="0.3s" fill="freeze"/>`;
+    html+=`</circle>`;
+  });
+
+  // Annotations
+  html+=`<text x="${toX(2.5)}" y="${toY(1.5)}" fill="#4A90C4" opacity="0.7"
+               style="font-family:var(--mono);font-size:10px">Vins blancs</text>`;
+  html+=`<text x="${toX(-3.5)}" y="${toY(-1.2)}" fill="#C0392B" opacity="0.7"
+               style="font-family:var(--mono);font-size:10px">Vins rouges</text>`;
+
+  svg.innerHTML = html;
+}
+
+/* ── Init ─────────────────────────────────────────────────────────────────── */
+window.addEventListener('load', ()=>{
+  // Déclencher hero immédiatement
+  document.querySelector('[data-section="hero"]').classList.add('active');
+});
+</script>
+</body>
+</html>
